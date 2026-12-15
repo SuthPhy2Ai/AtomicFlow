@@ -1,6 +1,6 @@
 # AtomicFlow
 
-> **Force-Free Crystal Relaxation via Quotient-Manifold Riemannian Flow — Not a Traditional Iterative Force Field**
+> **Force-Free Crystal Relaxation via Quotient-Manifold Riemannian Flow** （Not a Traditional Iterative Force Field）
 
 **AtomicFlow** is a standalone **generative flow model** (`62,248,732` unique parameters, single `238 MB` checkpoint) for crystal structure relaxation and thermodynamic stability discovery on **Matbench Discovery** (`test_task: IS2RE-SR`, `targets: E`).
 
