@@ -1,0 +1,22 @@
+# AtomicFlow V5.3-Top10-62M (2026 Delivery) — Runtime & Evaluation Dependencies
+# Tested Reference Environment: Python 3.12.16, CUDA 13.2 (RTX PRO 6000 Blackwell 96GB)
+# Note: Minimal MIT-licensed `prophet` equivariant layer primitives are bundled under `third_party/prophet/`.
+
+# Core Deep Learning & Equivariant Backbone
+torch>=2.6.0
+e3nn>=0.5.6,<0.7.0
+numpy>=1.26.0
+scipy>=1.13.0
+PyYAML>=6.0
+
+# Crystallography & Materials I/O
+ase>=3.23.0
+pymatgen>=2024.8.9
+pandas>=2.2.0
+
+# Official Matbench Discovery v1.3.1 Evaluation (GeoOpt / PhononDB-103)
+kemio>=0.1.0
+# Optional for training & full LMDB / graph batching:
+# torch-geometric>=2.6.0
+# lmdb>=1.5.0
+# pytest>=8.0.0
