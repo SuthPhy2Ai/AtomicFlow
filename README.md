@@ -35,7 +35,7 @@ cd AtomicFlow
 pip install -r requirements.txt && pip install --no-deps -e .
 ```
 
-Download `autonomous_champion.pt` (`238 MB`) from [Figshare (`doi:10.6084/m9.figshare.35321887`)](https://doi.org/10.6084/m9.figshare.35321887) into `./checkpoints/`:
+Download `autonomous_champion.pt` (`238 MB`) from [Figshare (`doi:10.6084/m9.figshare.35321887`)](https://doi.org/10.6084/m9.figshare.35321887.v1) into `./checkpoints/`:
 
 ```bash
 # Single-crystal relaxation & energy readout demo
