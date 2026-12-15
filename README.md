@@ -1,8 +1,10 @@
 # AtomicFlow
 
-**AtomicFlow** is a standalone, **force-free (0-FIRE, 0 autograd passes at inference)** crystalline foundation model (`62,248,732` unique parameters, single `238 MB` checkpoint) for high-throughput crystal structure relaxation and thermodynamic stability discovery on **Matbench Discovery** (`test_task: IS2RE-SR`, `targets: E`).
+> **Force-Free Crystal Relaxation via Quotient-Manifold Riemannian Flow — Not a Traditional Iterative Force Field**
 
-Instead of iterating gradient-based force/stress steps, AtomicFlow transports unrelaxed crystals directly to equilibrium in **5 forward-only geometric flow passes** followed by **1 terminal autonomous energy readout** (`6` forward passes total, `6.50 ms/crystal` on a single NVIDIA RTX PRO 6000 GPU; `3.25 ms/crystal` across 2 GPUs).
+**AtomicFlow** is a standalone **generative flow model** (`62,248,732` unique parameters, single `238 MB` checkpoint) for crystal structure relaxation and thermodynamic stability discovery on **Matbench Discovery** (`test_task: IS2RE-SR`, `targets: E`).
+
+**Why Flow Instead of Traditional MLIPs?** Traditional machine-learning interatomic potentials (MLIPs) relax crystals by repeatedly differentiating energy for forces and stresses ($-\nabla E$) across dozens to hundreds of iterative FIRE/LBFGS steps. **AtomicFlow requires zero forces for structure relaxation**: it learns a direct geometric flow operator on the crystal quotient manifold that transports unrelaxed structures straight to mechanical equilibrium in **5 forward-only flow passes** (`0` force evaluations, `0` FIRE steps, `0` autograd passes), followed by **1 terminal autonomous energy readout** (`6` forward passes total, `6.50 ms/crystal` on a single NVIDIA RTX PRO 6000 GPU; `3.25 ms/crystal` across 2 GPUs).
 
 ## Architecture, Teacher & Training
 
