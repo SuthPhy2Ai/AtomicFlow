@@ -35,7 +35,7 @@ cd AtomicFlow
 pip install -r requirements.txt && pip install --no-deps -e .
 ```
 
-Download `autonomous_champion.pt` (`238 MB`) from [Releases (`v1.0.0`)](https://github.com/SuthPhy2Ai/AtomicFlow/releases/tag/v1.0.0) into `./checkpoints/`:
+Download `autonomous_champion.pt` (`238 MB`) from [Figshare (`doi:10.6084/m9.figshare.35321887`)](https://doi.org/10.6084/m9.figshare.35321887) into `./checkpoints/`:
 
 ```bash
 # Single-crystal relaxation & energy readout demo
@@ -47,14 +47,15 @@ PYTHONPATH=.:third_party/prophet python scripts/65_eval_v50_wbm_autonomous.py \
   --output-dir ./wbm_eval_out --device cuda:0 --num-shards 2 --shard-id 0 --resume
 ```
 
-### Release `v1.0.0` Assets
+### Companion Figshare Deposit ([`10.6084/m9.figshare.35321887`](https://doi.org/10.6084/m9.figshare.35321887))
 
-| Asset | Size | SHA-256 |
-| :--- | ---: | :--- |
-| `autonomous_champion.pt` | 248,547,877 B | `d93fe76dc29f0dd73d280ca65dff1b0cbbdd469cde6a4f449400abaf93daf902` |
-| `2026-12-14-discovery.csv.gz` | 1,324,404 B | `b680b1a3fb910982260bb7160c5629a5631a18010bca8478e1fd622bbd87d9dc` |
-| `2026-12-14-discovery-run-info.json` | 1,179 B | `2d71de86a7a0c23892334ef2288bb90bb7ffb707388e6ae52032674b211e7fdb` |
-| `2026-12-14-geo-opt.jsonl.gz` | 155,231,766 B | `fd1d31d40b2153590b43976d7b4fc81042bf0c94eef0f4bc7b2e90c5759eb806` |
+| File | Size | MD5 | Direct Download |
+| :--- | ---: | :--- | :--- |
+| `autonomous_champion.pt` | 248,547,877 B | `f16a9e1ec8e505c4aceb30005f921d8d` | [Download](https://ndownloader.figshare.com/files/72590194) |
+| `2026-12-14-discovery.csv.gz` | 1,324,404 B | `7626d4cb99740090089cdd10b9cbb0f3` | [Download](https://ndownloader.figshare.com/files/72590185) |
+| `2026-12-14-discovery-run-info.json` | 1,179 B | `dc5541555615ee0c9cc5d15f9cdb3585` | [Download](https://ndownloader.figshare.com/files/72590188) |
+| `2026-12-14-geo-opt.jsonl.gz` | 155,231,766 B | `858222fa0b6d7d7464f76f64c8dcb504` | [Download](https://ndownloader.figshare.com/files/72590191) |
+| `AtomicFlow_WBM_2026-12-14_MGI.pdf` | 184,148 B | `c7d9925a1b2991e0f667c827cc8df162` | [Download](https://ndownloader.figshare.com/files/72590179) |
 
 ## Authors & License
 
