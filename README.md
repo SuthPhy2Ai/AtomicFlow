@@ -4,27 +4,28 @@
 
 **AtomicFlow** is a generative flow model for crystal structure relaxation and thermodynamic stability prediction on [Matbench Discovery](https://matbench-discovery.materialsproject.org) (`test_task: IS2RE-SR`, `targets: E`). Rather than relaxing crystals through dozens to hundreds of gradient-based force and stress steps (such as FIRE or L-BFGS), AtomicFlow learns a direct geometric transport operator on the crystal quotient manifold—mapping unrelaxed structures to mechanical equilibrium in **5 forward-only flow steps** followed by **1 energy readout** (`6` forward passes total).
 
-## Method, Parent Trajectory Construction & Four-Stage Progressive Distillation
+![AtomicFlow Force-Free Quotient-Manifold Flow and Shared Equivariant Trunk Architecture](assets/Fig_ForceFree_Paradigm.png)
 
-- **Shared Equivariant Architecture**: A single 10-layer O(3)-equivariant `Seq-ASVD` energy-functional backbone (`7.0 Å` radial cutoff) is shared directly across `312` parameter tensors (`6` frozen layers `[0, 2, 4, 6, 7, 8]`) with two lightweight geometric flow adapters inside a single self-contained model (**`AtomicFlow`** is the pure zero-FIRE energy-only interface; **`AtomicFlow-F`** exposes analytical conservative $`-\nabla_{\mathbf{r}}E_{\phi^*}`$ gradients for anharmonic phonons; optional **`AtomicFlow-F (Self-FIRE)`** performs post-flow internal conservative refinement):
-  - **Macro Quotient-Manifold Flow (`K = 2`)**: Coarse geometric basin entry on $`\mathcal{M}_N = (\mathbb{T}^{3N}/\mathbb{T}^3)\times\mathrm{Sym}^+(3)`$.
-  - **SPD Riemannian Micro-Refinement Flow (`K = 3`)**: Anisotropic Riemannian preconditioning ($`\mathrm{Sym}^+(3)`$ node stiffness, $`\mathrm{Sym}^+(6)`$ Kelvin/Mandel compliance, and neural secant memory) contracting crystals into DFT equilibrium basins.
+*Unified shared-trunk architecture: a frozen 10-layer O(3)-equivariant `Seq-ASVD` backbone (`6` of `10` layers shared zero-copy, `58` scalar `0e` SVD blocks) drives 5-pass force-free quotient-manifold relaxation (Macro `K = 2` + SPD Riemannian Micro `K = 3`) followed by `1` terminal energy readout $`E_{\phi^*}(\hat{G}^*)`$ (`AtomicFlow`), while the same trunk also exposes analytical conservative gradients $`-\nabla_{\mathbf{r}}E_{\phi^*}`$ (`AtomicFlow-F`).*
+
+## Method, Four-Stage Progressive Distillation & Trajectory Construction
 
 ### 1. Four-Stage Progressive Parent-Model Distillation (`Stages 1–4`)
 
 ![Four-Stage Progressive Parent-Model Distillation and Three-Mode Unified Deployment](assets/Fig_FourStage_Progressive_Distillation.png)
 
-Initialized from the public [Prophet-OAME-MBD](https://github.com/kairos-materials/prophet) backbone, training decouples conservative curvature fidelity from geometric transport across four progressive stages (no external teacher calls at inference):
-1. **Stage 1 (`L0 + L1`, 34k steps)**: Layer-wise reduced-rank SVD on **58 pure-`0e` matrices** (keeping all **90 O(3) operators intact**), calibrated on 40% near-equilibrium `MPtrj` DFT energies (`Pass A`) and `(2, 2, 2)` supercell 5-point `(0, ±δ, ±2δ)` anharmonic curvature (`FC2 + FC3 + FC4`, $`C_{ijkl}`$, `Pass B`) via **FP64 PCGrad** (`phonon F cosine = 0.9859`, `E MAE = 1.17 meV/atom`).
-2. **Stage 2 (`L2`, Permanent Freeze)**: Permanently freezes $`E_{\phi^*}`$ (`1.15 meV/atom` fixed-geometry validation MAE) and shares `312` equivariant backbone tensors directly with downstream flow adapters.
-3. **Stage 3 (`L3`, Macro `K = 2`, 6k steps)**: Trains Macro LoRA adapters with representation alignment (`REPA` `2→4, 4→8`), velocity/thermodynamic distillation, and short-bond Pauli/EOS barriers (`RMSD: 64.4 → 56.2 mÅ` on `N = 2,560`).
-4. **Stage 4 (`L4`, Micro `K = 3`, 10k steps)**: Trains SPD Riemannian Micro LoRA adapters inside the 16 mÅ O(3) DFT reconciliation tube with pre-distilled $`\hat{\mathbf{F}}_k, \hat{\boldsymbol{\sigma}}_k`$, $`\mathbf{M}_i^{-1}\in\mathrm{Sym}^+(3)`$, $`\mathbf{S}_6\in\mathrm{Sym}^+(6)`$, and secant memory $`\mathcal{H}_{k-1}`$ (`RMSD = 53.2 mÅ` on `N = 4,066`, `6/6` candidates improved).
+- **Shared Equivariant Architecture**: A single 10-layer O(3)-equivariant `Seq-ASVD` energy-functional backbone (`7.0 Å` radial cutoff) is shared directly across `312` parameter tensors (`6` frozen layers `[0, 2, 4, 6, 7, 8]`) with two lightweight geometric flow adapters inside one self-contained model: **Macro Quotient-Manifold Flow (`K = 2`)** on $`\mathcal{M}_N = (\mathbb{T}^{3N}/\mathbb{T}^3)\times\mathrm{Sym}^+(3)`$ and **SPD Riemannian Micro-Refinement Flow (`K = 3`)** with anisotropic stiffness, Kelvin/Mandel compliance, and neural secant memory.
+- **Four Progressive Stages** (initialized from [Prophet-OAME-MBD](https://github.com/kairos-materials/prophet); no external teacher calls at inference):
+  1. **Stage 1 (`L0 + L1`, 34k steps)**: Layer-wise reduced-rank SVD on **58 pure-`0e` matrices** (keeping all **90 O(3) operators intact**), calibrated on 40% near-equilibrium `MPtrj` DFT energies (`Pass A`) and `(2, 2, 2)` supercell 5-point `(0, ±δ, ±2δ)` anharmonic curvature (`FC2 + FC3 + FC4`, $`C_{ijkl}`$, `Pass B`) via **FP64 PCGrad** (`phonon F cosine = 0.9859`, `E MAE = 1.17 meV/atom`).
+  2. **Stage 2 (`L2`, Permanent Freeze)**: Permanently freezes $`E_{\phi^*}`$ (`1.15 meV/atom` fixed-geometry validation MAE) and shares `312` equivariant backbone tensors directly with downstream flow adapters.
+  3. **Stage 3 (`L3`, Macro `K = 2`, 6k steps)**: Trains Macro LoRA adapters with representation alignment (`REPA` `2→4, 4→8`), velocity/thermodynamic distillation, and short-bond Pauli/EOS barriers (`RMSD: 64.4 → 56.2 mÅ` on `N = 2,560`).
+  4. **Stage 4 (`L4`, Micro `K = 3`, 10k steps)**: Trains SPD Riemannian Micro LoRA adapters inside the 16 mÅ O(3) DFT reconciliation tube with pre-distilled $`\hat{\mathbf{F}}_k, \hat{\boldsymbol{\sigma}}_k`$, $`\mathbf{M}_i^{-1}\in\mathrm{Sym}^+(3)`$, $`\mathbf{S}_6\in\mathrm{Sym}^+(6)`$, and secant memory $`\mathcal{H}_{k-1}`$ (`RMSD = 53.2 mÅ` on `N = 4,066`, `6/6` candidates improved).
 
 ### 2. Parent-Model Off-Equilibrium Trajectory Construction & Geodesic Dual-Basin DFT Splicing
 
 ![Parent-Model Off-Equilibrium Trajectory Construction and Geodesic Dual-Basin DFT Tail Splicing](assets/Fig_Trajectory_DualBasin_Construction.png)
 
-- **Off-Equilibrium Perturbations**: Inverse climbing, `300–1000 K` thermal rattling (`30.4k` `OMat24` trajectories), and `k = 1..5` cross-prototype elemental substitutions (`65.2k` trajectories) are relaxed offline under parent $`-\nabla E_{\mathrm{ref}}`$ and unwrapped onto $`\mathcal{M}_N`$.
+- **Off-Equilibrium Perturbations**: Inverse climbing, `300–1000 K` thermal rattling (`60.8k` active `omat24_train_spliced` trajectories: `34.4k` OMat24 rattled + `26.3k` sAlex-val rattled), and `k = 1..5` cross-prototype elemental substitutions (`65.2k` trajectories) are relaxed offline under parent $`-\nabla E_{\mathrm{ref}}`$ and unwrapped onto $`\mathcal{M}_N`$.
 - **Geodesic Dual-Basin DFT Tail Splicing**: Replaces terminal frames ($`\tau = 1`$) on $`\mathcal{M}_N`$ in the DFT stream ($`\mathcal{I}_{\mathrm{DFT}}`$, `72.8k`) with polar-aligned DFT minima $`(\mathbf{X}_{\mathrm{DFT}}^*, \mathbf{L}_0\mathbf{U}_{\mathrm{DFT}}^*)`$ inside a 16 mÅ O(3) reconciliation tube alongside teacher trajectories ($`\mathcal{I}_{\mathrm{teach}}`$, `136k`) and DFT static anchors (`864k`), eliminating surrogate–DFT basin drift (`1.07M` active records → `725,317` unique public DFT parents).
 
 ## Matbench Discovery Results (WBM 256,963 Crystals, MP2020)
