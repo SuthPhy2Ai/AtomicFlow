@@ -14,9 +14,9 @@
 
 ![Four-Stage Progressive Parent-Model Distillation and Three-Mode Unified Deployment](assets/Fig_FourStage_Progressive_Distillation.png)
 
-Initialized from the public [Prophet-OAME-MBD](https://github.com/kairos-materials/prophet) backbone, training decouples conservative curvature fidelity from geometric transport across four progressive stages (with **zero external teacher weights or calls at evaluation**):
+Initialized from the public [Prophet-OAME-MBD](https://github.com/kairos-materials/prophet) backbone, training decouples conservative curvature fidelity from geometric transport across four progressive stages (no external teacher calls at inference):
 1. **Stage 1 (`L0 + L1`, 34k steps)**: Layer-wise reduced-rank SVD on **58 pure-`0e` matrices** (keeping all **90 O(3) operators intact**), calibrated on 40% near-equilibrium `MPtrj` DFT energies (`Pass A`) and `(2, 2, 2)` supercell 5-point `(0, ±δ, ±2δ)` anharmonic curvature (`FC2 + FC3 + FC4`, $`C_{ijkl}`$, `Pass B`) via **FP64 PCGrad** (`phonon F cosine = 0.9859`, `E MAE = 1.17 meV/atom`).
-2. **Stage 2 (`L2`, Bit-Exact Freeze)**: Permanently freezes $`E_{\phi^*}`$ (`SHA-256` verified, `1.15 meV/atom` fixed-geometry validation MAE) and shares `312` equivariant backbone tensors directly with downstream flow adapters.
+2. **Stage 2 (`L2`, Permanent Freeze)**: Permanently freezes $`E_{\phi^*}`$ (`1.15 meV/atom` fixed-geometry validation MAE) and shares `312` equivariant backbone tensors directly with downstream flow adapters.
 3. **Stage 3 (`L3`, Macro `K = 2`, 6k steps)**: Trains Macro LoRA adapters with representation alignment (`REPA` `2→4, 4→8`), velocity/thermodynamic distillation, and short-bond Pauli/EOS barriers (`RMSD: 64.4 → 56.2 mÅ` on `N = 2,560`).
 4. **Stage 4 (`L4`, Micro `K = 3`, 10k steps)**: Trains SPD Riemannian Micro LoRA adapters inside the 16 mÅ O(3) DFT reconciliation tube with pre-distilled $`\hat{\mathbf{F}}_k, \hat{\boldsymbol{\sigma}}_k`$, $`\mathbf{M}_i^{-1}\in\mathrm{Sym}^+(3)`$, $`\mathbf{S}_6\in\mathrm{Sym}^+(6)`$, and secant memory $`\mathcal{H}_{k-1}`$ (`RMSD = 53.2 mÅ` on `N = 4,066`, `6/6` candidates improved).
 
@@ -25,7 +25,7 @@ Initialized from the public [Prophet-OAME-MBD](https://github.com/kairos-materia
 ![Parent-Model Off-Equilibrium Trajectory Construction and Geodesic Dual-Basin DFT Tail Splicing](assets/Fig_Trajectory_DualBasin_Construction.png)
 
 - **Off-Equilibrium Perturbations**: Inverse climbing, `300–1000 K` thermal rattling (`30.4k` `OMat24` trajectories), and `k = 1..5` cross-prototype elemental substitutions (`65.2k` trajectories) are relaxed offline under parent $`-\nabla E_{\mathrm{ref}}`$ and unwrapped onto $`\mathcal{M}_N`$.
-- **Geodesic Dual-Basin DFT Tail Splicing**: Replaces terminal frames ($`\tau = 1`$) on $`\mathcal{M}_N`$ in the DFT stream ($`\mathcal{I}_{\mathrm{DFT}}`$, `72.8k`) with polar-aligned DFT minima $`(\mathbf{X}_{\mathrm{DFT}}^*, \mathbf{L}_0\mathbf{U}_{\mathrm{DFT}}^*)`$ inside a 16 mÅ O(3) reconciliation tube alongside teacher trajectories ($`\mathcal{I}_{\mathrm{teach}}`$, `136k`) and DFT static anchors (`864k`), eliminating surrogate–DFT basin drift (`1.07M` active records → `725,317` unique public DFT parents, **0 WBM prototype overlaps**).
+- **Geodesic Dual-Basin DFT Tail Splicing**: Replaces terminal frames ($`\tau = 1`$) on $`\mathcal{M}_N`$ in the DFT stream ($`\mathcal{I}_{\mathrm{DFT}}`$, `72.8k`) with polar-aligned DFT minima $`(\mathbf{X}_{\mathrm{DFT}}^*, \mathbf{L}_0\mathbf{U}_{\mathrm{DFT}}^*)`$ inside a 16 mÅ O(3) reconciliation tube alongside teacher trajectories ($`\mathcal{I}_{\mathrm{teach}}`$, `136k`) and DFT static anchors (`864k`), eliminating surrogate–DFT basin drift (`1.07M` active records → `725,317` unique public DFT parents).
 
 ## Matbench Discovery Results (WBM 256,963 Crystals, MP2020)
 
